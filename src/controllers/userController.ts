@@ -4,6 +4,8 @@ import { User } from "../models/User.ts";
 import type { Request, Response } from "express";
 import { QueryFailedError } from "typeorm";
 import bcrypt from "bcrypt";
+import Crypt from "../utils/Crypt.ts";
+import jwt from "jsonwebtoken";
 
 class userController {
     private user: Repository<User>;
@@ -14,7 +16,7 @@ class userController {
 
     async insert(request: Request, response: Response) {
         const { username, email } = request.body;
-        const verifyUser = await this.user.findOneBy([ {username}, {email} ]);
+        const verifyUser = await this.user.findOneBy([ {username: username}, {email: email} ]);
 
         if (verifyUser) {
             return response.status(409).json({ "fail": "username or email address already in use" });
@@ -34,6 +36,25 @@ class userController {
             }
             throw error;
         }
+    }
+
+    async authenticate(request: Request, response: Response) {
+        const { email, username, password } = request.body;
+
+        const whereClause = email? {email: email} : (username? {username: username} : undefined);
+
+        const user = await this.user.findOneBy([ whereClause ]);
+
+        if (!user) return response.status(400).json({"error": "Email, username or password incorrect"});
+        if (!await user.checkPassword(password)) return response.status(400).json({"error": "Email, username or password incorrect"});
+
+        const crypt = new Crypt();
+        const { encryptedData, iv, authTag } = crypt.encrypt(user.id.toString());
+        const id = `${encryptedData}:${iv}:${authTag}`;
+
+        const token = jwt.sign({id: id}, process.env.BCRYPT_HASH, { expiresIn: "7d" });
+
+        return response.status(200).json({id: id, token: token});
     }
 }
 

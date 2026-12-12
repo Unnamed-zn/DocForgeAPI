@@ -1,4 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from "typeorm";
+import bcrypt from "bcrypt";
 
 @Entity("users")
 export class User {
@@ -52,17 +53,22 @@ export class User {
     @Column({
         type: "varchar",
         length: 120,
-        nullable: false,
-        select: false
+        nullable: false
     })
     password_hash: string;
 
-    @CreateDateColumn()
+    @CreateDateColumn({
+        type: "date"
+    })
     created_at: Date;
 
     @UpdateDateColumn({
         type: "date",
         nullable: true
     })
-    last_update: string;
+    last_update: Date;
+
+    async checkPassword(password: string):Promise<boolean> {
+        return await bcrypt.compare(password, this.password_hash);
+    }
 }
