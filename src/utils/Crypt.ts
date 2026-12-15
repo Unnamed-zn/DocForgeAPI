@@ -6,7 +6,7 @@ class Crypt {
     private readonly algorithm: CipherGCMTypes;
 
     constructor() {
-        const key =  Buffer.from(process.env.CRYPT_SECRETKEY, "base64");
+        const key = Buffer.from(process.env.CRYPT_SECRETKEY, "base64");
         if (!key) {
             throw new Error("CRYPT: SECRETKEY não configurada");
         } else if (key.length !== 32) {
@@ -27,19 +27,23 @@ class Crypt {
 
         const authTag = cipher.getAuthTag();
 
-        return {encryptedData: encryptedData.toString("hex"), authTag: authTag.toString("hex"), iv: iv.toString("hex")};
+        return { encryptedData: encryptedData.toString("hex"), authTag: authTag.toString("hex"), iv: iv.toString("hex") };
     }
 
-    decrypt(encryptedData: string, authTag: string, iv: string) {
+    decrypt(encryptedData: string, authTag: string, iv: string): string | undefined {
         const decipher = createDecipheriv(this.algorithm, this.key, Buffer.from(iv, "hex"), { authTagLength: 16 });
         decipher.setAuthTag(Buffer.from(authTag, "hex"));
 
-        const decryptedData = Buffer.concat([
-            decipher.update(Buffer.from(encryptedData, "hex")),
-            decipher.final()
-        ]);
+        try {
+            const decryptedData = Buffer.concat([
+                decipher.update(Buffer.from(encryptedData, "hex")),
+                decipher.final()
+            ]);
 
-        return decryptedData.toString("utf-8");
+            return decryptedData.toString("utf-8");
+        } catch (error) {
+            return undefined;
+        }
     }
 }
 

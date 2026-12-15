@@ -9,4 +9,4 @@ const routes = Router();
 routes.post("/user", schemaValidator(createUserSchema), (request, response) => userController.insert(request, response));
 routes.get("/user", schemaValidator(authUserSchema), (request, response) => userController.authenticate(request, response));
 
-export default routes;
+export default routes; 
