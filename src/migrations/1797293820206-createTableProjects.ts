@@ -11,12 +11,12 @@ export class CreateTableProjects1797293820206 implements MigrationInterface {
                 created_at datetime default current_timestamp,
                 last_update datetime default current_timestamp on update current_timestamp,
                 last_access datetime default current_timestamp,
-                deleted_at enum(null, datetime) default null,
-                default_output_format enum('pdf', 'docx', 'html') default 'pdf',
+                deleted_at datetime default null,
+                default_output_format enum('pdf') default 'pdf',
                 author_id int not null,
                 foreign key (author_id) references users(id) on delete cascade,
                 page_size varchar(9) default '2480x3508',
-                margins_varchar(15) default '354x236x354x236',
+                margins varchar(15) default '354x236x354x236',
                 language varchar(5) default 'en-US'
             )        
         `);
