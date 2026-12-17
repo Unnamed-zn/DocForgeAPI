@@ -1,5 +1,8 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, JoinTable, OneToMany } from "typeorm";
 import bcrypt from "bcrypt";
+import { Project } from "./Project";
+import { Pattern } from "./Pattern";
+import { ProjectMember } from "./ProjectMember";
 
 @Entity("users")
 export class User {
@@ -49,6 +52,17 @@ export class User {
         nullable: true
     })
     gender: string;
+
+    @OneToMany(() => ProjectMember, projectMember => projectMember.user)
+    projectMemberships?: ProjectMember[];
+
+    @OneToMany(() => Pattern, pattern => pattern.users, {onDelete: "CASCADE"})
+    @JoinTable({
+        name: 'user_patterns',
+        joinColumn: { name: "user_id", referencedColumnName: "id" },
+        inverseJoinColumn: { name: "pattern_id", referencedColumnName: "id" }
+    })
+    patterns?: Pattern[];
 
     @Column({
         type: "varchar",

@@ -1,4 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToMany } from "typeorm";
+import { User } from "./User";
+import { Project } from "./Project";
 
 @Entity("patterns")
 export class Pattern {
@@ -81,6 +83,12 @@ export class Pattern {
         nullable: false
     })
     author_id: number;
+
+    @ManyToMany(()=> User, user => user.patterns)
+    users: User[];
+
+    @ManyToMany(() => Project, project => project.patterns)
+    project: Project[];
 
     @CreateDateColumn({
         type: "datetime"

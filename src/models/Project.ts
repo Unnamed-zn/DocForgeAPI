@@ -1,4 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToMany, ManyToOne, JoinTable } from "typeorm";
+import { User } from "./User";
+import { Pattern } from "./Pattern";
+import { ProjectMember } from "./ProjectMember";
 
 @Entity("projects")
 export class Project {
@@ -55,6 +58,17 @@ export class Project {
         nullable: false
     })
     author_id: number;
+
+    @ManyToOne(() => ProjectMember, projectMember => projectMember.project)
+    members: User[]
+
+    @ManyToMany(()=> Pattern, pattern => pattern.project, { onDelete: "CASCADE" })
+    @JoinTable({
+        name: "project_patterns",
+        joinColumn: { name: "project_id", referencedColumnName: "id" },
+        inverseJoinColumn: { name: "pattern_id", referencedColumnName: "id" }
+    })
+    patterns: Pattern[]
 
     @Column({
         type: "varchar",
