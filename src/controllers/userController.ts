@@ -49,12 +49,18 @@ class UserController {
         if (!await user.checkPassword(password)) return response.status(400).json({"error": "Email, username or password incorrect"});
 
         const crypt = new Crypt();
-        const { encryptedData, iv, authTag } = crypt.encrypt(user.id.toString());
-        const id = `${encryptedData}:${iv}:${authTag}`;
+        const { encryptedData, authTag, iv } = crypt.encrypt(user.id.toString());
+        const id = `${encryptedData}:${authTag}:${iv}`;
 
         const token = jwt.sign({id: id}, process.env.BCRYPT_HASH, { expiresIn: "7d" });
 
         return response.status(200).json({id: id, token: token});
+    }
+
+    async verifyUserById(id: number) {
+        const user = await this.User.findOneBy([{id: id}]);
+
+        return user? true : false;
     }
 }
 

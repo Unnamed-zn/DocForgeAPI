@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, JoinTable, OneToMany } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, JoinTable, OneToMany, ManyToMany } from "typeorm";
 import bcrypt from "bcrypt";
 import { Project } from "./Project";
 import { Pattern } from "./Pattern";
@@ -56,7 +56,7 @@ export class User {
     @OneToMany(() => ProjectMember, projectMember => projectMember.user)
     projectMemberships?: ProjectMember[];
 
-    @OneToMany(() => Pattern, pattern => pattern.users, {onDelete: "CASCADE"})
+    @ManyToMany(() => Pattern, pattern => pattern.users, {onDelete: "CASCADE"})
     @JoinTable({
         name: 'user_patterns',
         joinColumn: { name: "user_id", referencedColumnName: "id" },
