@@ -6,7 +6,8 @@ const createUserSchema = {
         email: { type: "string" },
         password: { type: "string" },
     },
-    required: ["password"]
+    required: ["password"],
+    additionalProperties: false
 }
 
 export default createUserSchema;

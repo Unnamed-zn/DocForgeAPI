@@ -10,7 +10,8 @@ const createUserSchema = {
         password_hash: { type: "string" },
         password: { type: "string" },
     },
-    required: ["name", "username", "email", "password"]
+    required: ["name", "username", "email", "password"],
+    additionalProperties: false
 }
 
 export default createUserSchema;

@@ -1,30 +1,31 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, Unique } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, Unique, JoinColumn } from "typeorm";
 import { User } from "./User.ts";
 import { Project } from "./Project.ts";
 
-export enum ProjectRole {
-    OWNER = "owner",
-    ADMIN = "admin",
-    EDITOR = "editor",
-    VIEWER = "viewer",
-}
-
-@Entity("project_members")
+@Entity("project_member")
 @Unique(["project", "user"])
 export class ProjectMember {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ type: "enum", enum: ProjectRole, default: ProjectRole.VIEWER })
-    role: ProjectRole;
+    @Column({ type: "string", default: "viewer" })
+    role: string;
 
     @CreateDateColumn({ type: "datetime" })
     joined_at: Date;
-    
+
     @ManyToOne(() => Project, project => project.members, { onDelete: "CASCADE" })
+    @JoinColumn({
+        name: "project",
+        referencedColumnName: "id"
+    })
     project: Project;
 
     @ManyToOne(() => User, user => user.projectMemberships, { onDelete: "CASCADE" })
+    @JoinColumn({
+        name: "user",
+        referencedColumnName: "id"
+    })
     user: User;
 
 }

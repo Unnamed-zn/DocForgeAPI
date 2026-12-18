@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToMany, ManyToOne, JoinTable } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToMany, JoinTable, OneToMany } from "typeorm";
 import { User } from "./User";
 import { Pattern } from "./Pattern";
 import { ProjectMember } from "./ProjectMember";
@@ -24,7 +24,8 @@ export class Project {
     description: string;
 
     @CreateDateColumn({
-        type: "datetime"
+        type: "datetime",
+        nullable: true
     })
     created_at: Date;
 
@@ -35,7 +36,8 @@ export class Project {
     last_update: Date;
 
     @Column({
-        type: "datetime"
+        type: "datetime",
+        nullable: true
     })
     last_access: Date;
 
@@ -47,20 +49,13 @@ export class Project {
     deleted_at: Date;
 
     @Column({
-        type: "enum",
-        enum: ["pdf"],
-        default: "pdf"
-    })
-    default_output_format: "pdf";
-
-    @Column({
         type: "int",
         nullable: false
     })
     author_id: number;
 
-    @ManyToOne(() => ProjectMember, projectMember => projectMember.project)
-    members: User[]
+    @OneToMany(() => ProjectMember, projectMember => projectMember.project)
+    members: ProjectMember[]
 
     @ManyToMany(()=> Pattern, pattern => pattern.project, { onDelete: "CASCADE" })
     @JoinTable({
@@ -69,20 +64,6 @@ export class Project {
         inverseJoinColumn: { name: "pattern_id", referencedColumnName: "id" }
     })
     patterns: Pattern[]
-
-    @Column({
-        type: "varchar",
-        length: 9,
-        default: "2480x3508"
-    })
-    page_size: string;
-
-    @Column({
-        type: "varchar",
-        length: 15,
-        default: "354x236x354x236"
-    })
-    margins: string;
 
     @Column({
         type: "varchar",
