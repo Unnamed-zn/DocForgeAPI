@@ -15,4 +15,4 @@ routes.get("/user", schemaValidator(authUserSchema), (request, response) => User
 routes.use(jwtverify);
 routes.post("/projects", schemaValidator(createProjectSchema), (request, response) => projectController.createProject(request, response));
 
-export default routes; 
+export default routes;

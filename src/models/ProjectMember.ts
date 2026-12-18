@@ -1,6 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, Unique, JoinColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, Unique, JoinColumn } from "typeorm";
 import { User } from "./User.ts";
 import { Project } from "./Project.ts";
+
+export enum userRole {
+    OWNER = "owner",
+    ADMIN = "admin",
+    EDITOR = "editor",
+    VIEWER = "viewer"
+}
 
 @Entity("project_member")
 @Unique(["project", "user"])
@@ -8,8 +15,8 @@ export class ProjectMember {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ type: "string", default: "viewer" })
-    role: string;
+    @Column({ type: "enum", enum: userRole, default: "viewer" })
+    role: userRole;
 
     @CreateDateColumn({ type: "datetime" })
     joined_at: Date;

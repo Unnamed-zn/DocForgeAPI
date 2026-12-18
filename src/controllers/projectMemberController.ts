@@ -1,6 +1,6 @@
 import type { Repository } from "typeorm";
 import database from "../database/database.ts"
-import { ProjectMember } from "../models/ProjectMember.ts";
+import { ProjectMember, userRole } from "../models/ProjectMember.ts";
 
 class ProjectMemberController {
     private ProjectMember: Repository<ProjectMember>;
@@ -12,7 +12,7 @@ class ProjectMemberController {
     async setProjectOwner(project_id: number, user_id: number) {
         try {
             const projectOwnerData = {
-                role: "owner",
+                role: userRole.OWNER,
                 project: {id: project_id},
                 user: {id: user_id}
             }

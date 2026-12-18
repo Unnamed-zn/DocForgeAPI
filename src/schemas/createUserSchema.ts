@@ -7,7 +7,7 @@ const createUserSchema = {
         email: { type: "string" },
         avatar: { type: "string" },
         bio: { type: "string" },
-        password_hash: { type: "string" },
+        gender: { type: "string"},
         password: { type: "string" },
     },
     required: ["name", "username", "email", "password"],

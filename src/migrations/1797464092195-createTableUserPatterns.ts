@@ -7,7 +7,7 @@ export class CreateTableUserPatterns1797464092195 implements MigrationInterface 
                 id int primary key auto_increment,
                 user_id int not null,
                 foreign key (user_id) references users(id) on delete cascade,
-                pattern int not null,
+                pattern_id int not null,
                 foreign key (pattern) references patterns(id) on delete cascade,
                 created_at datetime default current_timestamp,
                 last_update datetime default current_timestamp on update current_timestamp
